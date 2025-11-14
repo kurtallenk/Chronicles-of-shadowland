@@ -1,0 +1,320 @@
+        /* Custom CSS for RPG Theme */
+        :root {
+            --color-dark: #1a1a2e;
+            --color-accent: #e94560;
+            --color-light: #f7f7f7;
+            --color-gold: #ffbf00;
+        }
+
+        body {
+            background-color: var(--color-dark);
+            color: var(--color-light);
+            font-family: 'Cinzel', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #2b2b45;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border: 3px solid var(--color-accent);
+            position: relative;
+        }
+
+        /* Menu/Selection Screen Styling */
+        #menu-screen h1, #selection-screen h2 {
+            font-family: 'IM Fell English SC', serif;
+            font-size: 3rem;
+            color: var(--color-gold);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            margin-bottom: 20px;
+        }
+        
+        /* General Button Style for Icon-Focused Actions (Refactored for Tailwind font/height control) */
+        .rpg-button {
+            background-color: var(--color-accent);
+            color: white;
+            padding: 8px 16px;
+            height: auto; /* Let content/padding define height */
+            border-radius: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px #b83248;
+            border: none;
+            cursor: pointer;
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+            line-height: 1.2;
+        }
+
+        .rpg-button:hover {
+            background-color: #ff5773;
+            box-shadow: 0 2px #b83248;
+            transform: translateY(2px);
+        }
+
+        .rpg-button:active, .rpg-button:focus {
+            box-shadow: none !important;
+            transform: translateY(4px) !important;
+            color: white !important;
+            filter: brightness(0.85); 
+        }
+        
+        /* Specific Icon Button Style (Overrides for small icon buttons in combat) */
+        #action-buttons .rpg-button {
+             padding: 10px; 
+             height: 55px;
+             font-size: 1.8rem; 
+             line-height: 1; /* Reset line height for icons */
+        }
+
+        /* Map-specific styles (UPDATED) */
+        #map-area {
+            position: relative;
+            width: 100%;
+            height: 450px; /* Fixed height for the map view */
+            /* Green, earthy gradient for terrain */
+            background-image: linear-gradient(to bottom right, #38761d, #6aa84f, #38761d); 
+            border: 4px solid #744700; /* Wood/path border */
+            border-radius: 12px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .map-location {
+            position: absolute;
+            width: 80px;
+            height: 90px; /* Increased height for level text */
+            /* background-color: rgba(255, 255, 255, 0.1); */
+            /* border: 2px solid var(--color-gold); */
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            padding: 5px;
+            line-height: 1.1;
+            filter: drop-shadow(0 20px 15px rgba(0, 0, 0, 1));
+        }
+
+        .map-location:hover {
+            /* background-color: rgba(255, 255, 255, 0.2); */
+            transform: scale(1.1) translateY(-2px);
+            /* box-shadow: 0 0 15px var(--color-accent); */
+
+            filter: 
+                drop-shadow(0 0 2px white)
+                drop-shadow(0 0 4px white)
+                drop-shadow(0 15px 8px rgba(0, 0, 0, 0.4));
+        }
+        
+        .map-location .location-icon {
+            font-size: 2.5rem; /* Slightly smaller icon */
+            margin-bottom: 2px;
+        }
+        
+        .map-location .location-name {
+            font-size: 1rem;
+            font-weight: bold;
+            text-shadow: 1px 2px 5px #000;
+        }
+        
+        .map-location .location-level { /* NEW Level indicator styling */
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #ffd700;
+            margin-top: 2px;
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 1px 4px;
+            border-radius: 4px;
+              
+        } 
+
+        /* FINAL BOSS */
+        .final-boss-location{
+            color: red !important;
+        }
+        
+        /* Specific positioning for locations (simulating a layout) */
+        #town-loc { top: 5%; left: 10%; height: 70px;}
+        #shop-loc { top: 30%; left: 5%;  height: 70px;}
+
+        #cave-loc { top: 70%; left: 20% }
+        #goblin-loc { top: 50%; right: 15%;}
+        #ogre-loc { top: 10%; right: 30%;}
+        #dragon-loc { top: 0; right: 0;}
+
+        /* ORIGINAL -loc */
+        /* #town-loc { top: 5%; left: 10%; background-color: rgba(66, 133, 244, 0.2); border-color: #42f460; height: 70px;}
+        #shop-loc { top: 30%; left: 5%; background-color: rgba(66, 133, 244, 0.2); border-color: #4285f4; height: 70px;}
+
+        #cave-loc { top: 70%; left: 20%; background-color: rgba(0, 0, 0, 0.3); }
+        #goblin-loc { top: 50%; right: 15%; background-color: rgba(255, 160, 0, 0.2); }
+        #ogre-loc { top: 10%; right: 30%; background-color: rgba(255, 0, 0, 0.2); }
+        #dragon-loc { top: 0; right: 0; background-color: rgba(255, 0, 119, 0.2); } */
+        /* End Map-specific styles */
+
+
+        /* Combat Log Styling (Parchment Effect) */
+        #combat-log {
+            height: 120px;
+            overflow-y: auto;
+            background-color: #f0e6c6;
+            color: #3e2723;
+            border: 2px solid #a1887f;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            font-family: monospace;
+        }
+
+        /* Status Bars - General Container */
+        .health-bar-container, .resource-bar-container { 
+            background-color: #4a4e69;
+            border-radius: 5px;
+            overflow: hidden;
+            height: 12px; 
+            margin-bottom: 4px;
+            border: 1px solid var(--color-accent);
+        }
+        
+        .health-bar, .resource-bar {
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        /* Specific resource bar overrides */
+        .resource-bar-container.bg-blue-900 { border-color: #3b82f6; } /* Blue for Mana */
+        .resource-bar-container.bg-yellow-900 { border-color: #f59e0b; } /* Yellow for Stamina */
+
+
+        /* DAMAGE ANIMATION CSS */
+        .shake-damage {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            perspective: 1000px;
+            filter: brightness(200%);
+        }
+        
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+            100% { filter: brightness(100%); }
+        }
+
+        /* HEALING ANIMATION CSS */
+        .heal-glow {
+            animation: glow 0.5s ease-out;
+        }
+
+        @keyframes glow {
+            0% { filter: brightness(100%); transform: scale(1); }
+            50% { filter: brightness(250%) drop-shadow(0 0 10px #4caf50); transform: scale(1.05); }
+            100% { filter: brightness(100%); transform: scale(1); }
+        }
+
+        /* MAGIC ATTACK ANIMATION CSS */
+        .magic-pulse {
+            animation: magicGlow 0.8s ease-out;
+        }
+
+        @keyframes magicGlow {
+            0% { filter: brightness(100%) hue-rotate(0deg); transform: scale(1); }
+            50% { filter: brightness(300%) drop-shadow(0 0 15px #6366f1); transform: scale(1.1); }
+            100% { filter: brightness(100%) hue-rotate(0deg); transform: scale(1); }
+        }
+        
+        /* DEFEND ANIMATION CSS */
+        .defend-glow {
+            animation: shieldPulse 0.5s ease-out;
+        }
+
+        @keyframes shieldPulse {
+            0% { transform: scaleX(-1) scale(1); filter: brightness(100%); }
+            50% { transform: scaleX(-1) scale(1.1); filter: brightness(300%) drop-shadow(0 0 10px #3b82f6); } 
+            100% { transform: scaleX(-1) scale(1); filter: brightness(100%); }
+        }
+
+
+        /* Character and Enemy Visual Styling (EMOJI VERSION) */
+        .character-visual, .enemy-visual {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            line-height: 1;
+            transition: transform 0.1s, filter 0.5s, outline 0.1s; 
+        }
+
+        /* Flip player horizontally to face enemy */
+
+        #player-visual .playerImg{
+            transform: scale(1.2);
+           }
+        
+        /* Visual for the character selection cards */
+        .character-card {
+            border: 2px solid #5a5a7a;
+            transition: border-color 0.2s, background-color 0.2s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .character-card:hover {
+            border-color: var(--color-gold);
+            background-color: #3f3f60;
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            #menu-screen h1 {
+                font-size: 2.5rem;
+            }
+            #action-buttons .rpg-button { /* Keep icon buttons large on mobile */
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            #combat-log {
+                height: 100px;
+                font-size: 0.8rem;
+            }
+            .character-visual, .enemy-visual {
+                width: 60px;
+                height: 60px;
+                font-size: 40px;
+            }
+            #map-area {
+                height: 300px; /* Adjust map size on mobile */
+            }
+            .map-location {
+                width: 70px;
+                height: 80px; /* Adjusted height */
+            }
+            .map-location .location-name {
+                font-size: 0.8rem;
+            }
+        }
+
+        

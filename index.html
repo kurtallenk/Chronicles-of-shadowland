@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicles of the Shadowlands</title>
+    <!-- Load a fantasy-style font and Tailwind for utility classes -->
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for sound effects -->
+    <script src="https://unpkg.com/tone@14.8.49/build/Tone.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="music.css">
+</head>
+<body>
+
+<div id="game-container" class="space-y-4">
+    <!-- Game State: Menu Screen (UPDATED button size) -->
+    <div id="menu-screen" class="text-center p-8">
+        <h1>Chronicles of the Shadowlands</h1>
+        <p class="mb-6 text-xl">A Simple Turn-Based Adventure</p>
+        <button class="rpg-button w-4/5 md:w-2/3 mx-auto text-3xl py-3" onclick="showSelectionScreen()">
+            Start Expedition
+        </button>
+    </div>
+    
+    <!-- Game State: Selection Screen (UPDATED button size) -->
+    <div id="selection-screen" class="hidden text-center p-8">
+        <h2 class="text-2xl font-bold mb-6 text-indigo-400">Choose Your Hero</h2>
+        <div class="grid grid-cols-2 gap-4">
+            <!-- Knight Card -->
+            <div class="character-card p-4 rounded-lg text-center" onclick="selectCharacter('knight')">
+                <img class="mb-2" src="rpg_icons/Knight1.png">
+                <h3 class="text-xl font-bold text-green-400">Knight</h3>
+                <p class="text-sm text-gray-400 mt-2">High HP & Defense.</p>
+                <p class="text-xs text-yellow-300">Special: Charge Attack</p>
+            </div>
+            <!-- Mage Card -->
+            <div class="character-card p-4 rounded-lg text-center" onclick="selectCharacter('mage')">
+                <img class="mb-2" src="rpg_icons/Wizard1.png">
+                <h3 class="text-xl font-bold text-blue-400">Mage</h3>
+                <p class="text-sm text-gray-400 mt-2">High MP & Magic.</p>
+                <p class="text-xs text-yellow-300">Special: Magic Explode</p>
+            </div>
+        </div>
+        <button class="rpg-button mt-6 w-full bg-gray-600 hover:bg-gray-500 shadow-gray-800 text-xl py-2" onclick="showMenu()">
+            Back
+        </button>
+    </div>
+
+    <!-- Game State: Map Screen (UPDATED button size) -->
+    <div id="map-screen" class="hidden text-center p-8">
+        <h2 class="text-2xl font-bold mb-4 text-yellow-400">Where will you venture next, Hero?</h2>
+        <p class="text-sm mb-4 text-gray-400">Current Status: <span id="map-player-hp"></span></p>
+        
+        <!-- The Visual Map Area -->
+        <div id="map-area">
+            
+            <!-- 1. Town (Safe Place) -->
+            <div id="town-loc" class="map-location" onclick="showRest()">
+                <p class="location-icon"><img src="rpg_icons/Town.png" alt=""></p>
+                <p class="location-name text-blue-300">Town</p>
+            </div>
+
+            <!-- 1. Town (Safe Place) -->
+            <div id="shop-loc" class="map-location" onclick="showShop()">
+                <p class="location-icon"><img src="rpg_icons/Shop.png" alt=""></p>
+                <p class="location-name text-blue-300">Shop</p>
+            </div>
+            
+            <!-- 3. Cave (Bat) - Hostile Location -->
+            <div id="cave-loc" data-enemy-type="bat" class="map-location" onclick="startEncounter('bat')">
+                <p class="location-icon"><img src="rpg_icons/Cave.png" alt=""></p>
+                <p class="location-name text-gray-300">Dark Cave</p>
+                <p class="location-level text-xs text-yellow-300"></p>
+            </div>
+
+            <!-- 4. Goblin Settlement - Hostile Location -->
+            <div id="goblin-loc" data-enemy-type="goblin" class="map-location" onclick="startEncounter('goblin')">
+                <p class="location-icon"><img src="rpg_icons/GoblinCamp.png" alt=""></p>
+                <p class="location-name text-blue-500">Goblin Camp</p>
+                <p class="location-level text-xs text-yellow-300"></p>
+            </div>
+
+            <!-- 5. Ogre Settlement - Hostile Location -->
+            <div id="ogre-loc" data-enemy-type="ogre" class="map-location" onclick="startEncounter('ogre')">
+                <p class="location-icon"><img src="rpg_icons/MountainPeak.png" alt=""></p>
+                <p class="location-name text-red-500">Ogre Peak</p>
+                <p class="location-level text-xs text-yellow-300"></p>
+            </div>
+
+            <!-- 5. Ogre Settlement - Hostile Location -->
+            <div id="dragon-loc" data-enemy-type="dragon" class="map-location final-boss-location" onclick="startEncounter('dragon')">
+                <p class="location-icon"><img src="rpg_icons/DragonsLair.png" alt=""></p>
+                <p class="location-name text-yellow-500">Dragon's Lair</p>
+                <p class="location-level text-xs text-yellow-300"></p>
+            </div>
+
+        </div>
+        <!-- End Map Area -->
+        
+        <button class="rpg-button mt-6 w-full bg-gray-600 hover:bg-gray-500 shadow-gray-800 text-xl py-2" onclick="showMenu()">
+            End Expedition
+        </button>
+    </div>
+
+    <!-- Game State: Rest Screen (UPDATED button size) -->
+    <div id="rest-screen" class="hidden text-center p-8">
+        <h2 class="text-3xl font-bold mb-4 text-green-400">A Safe Haven</h2>
+        <p class="text-lg mb-6 text-gray-300">You rest and recover your strength.</p>
+        <p id="rest-message" class="text-sm text-yellow-300 mb-6"></p>
+        <div id="rest-player-stats" class="bg-[#1f1f30] p-4 rounded border border-green-500 mb-6">
+            <p class="text-base font-bold text-green-300">Status (Level <span id="rest-level"></span>):</p>
+            <p>XP: <span id="rest-xp"></span> / <span id="rest-xp-next"></span></p>
+            <hr class="border-gray-600 my-2">
+            <p>HP: <span id="rest-hp"></span></p>
+            <p>Mana: <span id="rest-mana"></span></p>
+            <p>Stamina: <span id="rest-stamina"></span></p>
+        </div>
+        <button class="rpg-button w-full bg-indigo-600 hover:bg-indigo-500 shadow-indigo-800 text-xl py-2" onclick="showMap()">
+            Return to Map
+        </button>
+    </div>
+
+    <!-- Game State: Combat Screen (UPDATED) -->
+    <div id="combat-screen" class="hidden">
+        
+        <!-- 1. Visual/Scene Area (Simulates the 3D battle view) -->
+        <div id="visual-area" class="text-center p-6 mb-4 rounded-lg border-2 border-gray-600 bg-[#3a3a5a] h-48 flex flex-col justify-center items-center">
+            <div class="flex items-center justify-center w-full">
+                <!-- Player Visual (Dynamically updated emoji) -->
+                <p id="player-visual" class="character-visual mr-8">
+                    <img class="playerImg" src=" " alt="">
+                </p>
+                <!-- Separator -->
+                <p id="vs-icon" class="text-3xl text-yellow-500 font-bold mx-4">VS</p>
+                <!-- Enemy Visual (Dynamically updated emoji) -->
+                <p id="enemy-visual" class="enemy-visual ml-8">
+                    <img class="enemyImg" src="test" alt="">
+                </p>
+            </div>
+        </div>
+
+        <!-- 2. Combat Log (Parchment scroll effect) -->
+        <div id="combat-log">
+            <p>The arena is set. Choose your action, hero.</p>
+        </div>
+
+        <!-- 3. Command Panel (Bottom UI Grouping - Icon-Only Style) -->
+        <div id="command-panel" class="bg-[#2a2a40] p-4 rounded-lg border-2 border-indigo-700 shadow-xl mt-4">
+
+            <!-- Status Row (Health/Stats) -->
+            <div id="status-row" class="flex justify-between gap-3 mb-4">
+                
+                <!-- Player Status (Left) -->
+                <div id="player-status" class="w-1/2 p-2 bg-[#1f1f30] rounded border border-green-500 shadow-inner">
+                    <div class="flex justify-between items-center text-green-300">
+                        <span id="player-name" class="text-base font-bold truncate"></span>
+                        <span id="player-hp-text" class="text-sm"></span>
+                    </div>
+                    <!-- HP BAR -->
+                    <div class="health-bar-container">
+                        <div id="player-health-bar" class="health-bar"></div>
+                    </div>
+                    <!-- MANA BAR -->
+                    <div class="resource-bar-container bg-blue-900 border-blue-500">
+                        <div id="player-mana-bar" class="resource-bar bg-blue-500"></div>
+                    </div>
+                    <!-- STAMINA BAR -->
+                    <div class="resource-bar-container bg-yellow-900 border-yellow-500">
+                        <div id="player-stamina-bar" class="resource-bar bg-yellow-500"></div>
+                    </div>
+                    <p id="player-class-text" class="text-xs text-gray-400">Class: </p>
+                </div>
+
+                <!-- Enemy Status (Right) -->
+                <div id="enemy-status" class="w-1/2 p-2 bg-[#1f1f30] rounded border border-red-500 shadow-inner">
+                    <div class="flex justify-between items-center text-red-300">
+                        <span id="enemy-name" class="text-base font-bold truncate"></span>
+                        <span id="enemy-hp-text" class="text-sm"></span>
+                    </div>
+                    <!-- HP BAR -->
+                    <div class="health-bar-container">
+                        <div id="enemy-health-bar" class="health-bar bg-red-600"></div>
+                    </div>
+                    <!-- ENEMY MANA BAR (For its healing ability) -->
+                    <div class="resource-bar-container bg-blue-900 border-blue-500">
+                        <div id="enemy-mana-bar" class="resource-bar bg-blue-500"></div>
+                    </div>
+                    <p id="enemy-threat" class="text-xs text-gray-400">Threat Level: </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons Row (Main Commands) - Icon Grid -->
+            <div id="action-buttons" class="grid grid-cols-3 md:grid-cols-5 gap-2">
+                <button class="rpg-button" id="btn-attack" onclick="playerAction('attack')">🗡️</button>
+                <button class="rpg-button bg-indigo-600 hover:bg-indigo-500 shadow-indigo-800" id="btn-magic" onclick="playerAction('magic')">🔮</button>
+                <button class="rpg-button bg-blue-700 hover:bg-blue-600 shadow-blue-900" id="btn-defend" onclick="playerAction('defend')">🛡️</button>
+                <button class="rpg-button bg-orange-300 hover:bg-orange-600 shadow-orange-900" id="btn-charge" onclick="playerAction('charge')">💥</button>
+                <button class="rpg-button bg-orange-300 hover:bg-orange-200 shadow-orange-500" id="btn-charge-magic" onclick="playerAction('charge-magic')">MGC</button>
+                <button class="rpg-button bg-green-700 hover:bg-green-600 shadow-green-900" id="btn-heal" onclick="playerAction('heal')">✨</button>
+                <!-- Placeholder Button for Layout Symmetry/Future Use -->
+                <button class="rpg-button bg-gray-700 hover:bg-gray-600 shadow-gray-900 hidden" id="btn-pass" onclick="playerAction('pass')" title="Wait" disabled>🚶</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Shop Screen -->
+     <div id="shop-screen" class="hidden text-center p-8">
+        <h2>Shop soon to open...</h2>
+        <button class="rpg-button w-full bg-indigo-600 hover:bg-indigo-500 shadow-indigo-800 text-xl py-2" onclick="showMap()">
+            Return to Map
+        </button>
+     </div>
+
+    <!-- Game State: Result Screen (FIXED: Added space-y-4) -->
+    <div id="result-screen" class="hidden text-center p-8 space-y-4">
+        <h2 id="result-message" class="text-3xl font-bold"></h2>
+        <p id="result-details" class="text-lg"></p>
+        <!-- The Continue Expedition button will be dynamically replaced/augmented (UPDATED button size) -->
+        <button class="rpg-button w-full text-xl py-2" id="btn-continue-expedition" onclick="showMap()">
+            Continue Expedition
+        </button>
+    </div>
+</div>
+
+<!-- Background Music -->
+<audio id="bg-music" loop>
+  <source src="MedievalMusic.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+<!-- Mute Button -->
+<button id="mute-btn">🔊 Mute</button>
+
+<script src="music.js"></script>
+<script src="script.js"></script>
+<script src="result_scene.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>
